@@ -81,7 +81,7 @@ class Blend2DPainter extends Painter
                 BL_FORMAT_PRGB32,
                 $into->address,
                 $into->pitch,
-                BL_DATA_ACCESS_RW,
+                BL_DATA_ACCESS_MODE_RW,
             );
         } else {
             $image = $api->createImage($geometry->width, $geometry->height, BL_FORMAT_PRGB32);
@@ -293,7 +293,7 @@ class Blend2DPainter extends Painter
             $format,
             $memory->address,
             $memory->pitch,
-            BL_DATA_ACCESS_READ,
+            BL_DATA_ACCESS_MODE_RO,
         );
     }
 

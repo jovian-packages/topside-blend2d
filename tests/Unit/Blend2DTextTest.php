@@ -76,7 +76,7 @@ it('paints the line through the thread route as it paints it here', function () 
 
     expect($run['timed_out'])->toBeFalse('The thread route hung.')
         ->and($run['result'])->toBe(['error' => null, 'pixels' => $here], $run['output']);
-});
+})->skip(! extension_loaded('parallel'), 'the thread route runs in a parallel\\Runtime, which needs ext-parallel on a thread-safe PHP');
 
 it('paints the line through the process route as it paints it here', function () {
     $here = md5(paintBlend2DLineHere()['pixels']);

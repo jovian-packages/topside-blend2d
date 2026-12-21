@@ -311,7 +311,7 @@ class Blend2DPaintingAPI extends PaintingAPI
         bl_context_set_stroke_dash_offset($ctx, $dash_offset);
 
         if (!is_null($dashes)) {
-            bl_context_set_stroke_dash_array($ctx, $dashes);
+            bl_context_set_stroke_dash_array_object($ctx, $dashes);
         }
     }
 
@@ -457,7 +457,7 @@ class Blend2DPaintingAPI extends PaintingAPI
     {
         $out = new BLPathCore();
         bl_path_init($out);
-        bl_path_add_transformed_path($out, $source, null, $matrix);
+        bl_path_add_transformed_path($out, $source, $matrix);
 
         return $out;
     }
