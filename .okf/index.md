@@ -2,11 +2,16 @@
 okf_version: "0.2"
 ---
 
-# jovian/venusian-blend2d
+# jovian/topside-blend2d
 
-* [Engine](architecture/engine.md) - The blend2d engine: what it makes of a request, what it keeps, the frames it makes on a surface, what Blend2D lacks with the evidence, and what drawing measured.
-* [Decoder](architecture/decoder.md) - The blend2d image decoder: how it reads a file, what it answers and what it refuses.
+[Blend2DServiceProvider](../src/Providers/Blend2DServiceProvider.php) registers the painting and image bridges and extends Topside's font loading and text setting managers under `blend2d`.
 
-# Runbooks
+- [Painting](../src/Painting/Blend2DPainter.php) wraps a caller's writable target or allocates one. A successful reprepare replaces the previous context and image. The bridge keeps Fonts and Blend2D available to routed painters.
+- [Images](../src/Images/Blend2DDecodedImage.php) retains a native image for the lifetime of its pixel memory. The image API reads the file and converts it to PRGB32.
+- [Text](../src/Fonts/Blend2DText.php) loads a face, shapes UTF-8 and measures the run. The glyph run keeps its native buffer alive.
+- [Testing](runbooks/testing.md) covers the native dependencies, fonts, routing and CI.
+- [Log](log.md) records changes across releases.
 
-* [Testing](runbooks/testing.md) - Pixels read at points well inside and outside each shape, each capability both ways, lists from the recorder the application gives; a workbench with path repositories to topside and the framework; zhp and CI.
+## Earlier architecture
+
+The [engine](architecture/engine.md) and [decoder](architecture/decoder.md) notes describe the earlier implementation. Use the source links above for 0.12.

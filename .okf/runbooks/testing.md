@@ -1,34 +1,33 @@
 ---
 type: Runbook
 title: Testing
-description: Pixels read at points well inside and outside each shape, each capability both ways, lists from the recorder the application gives; a workbench with path repositories to topside and the framework; zhp and CI.
+description: Run the Blend2D suite with Topside 0.12 in a disposable checkout.
 resource: tests/
 tags: [blend2d, pest]
 status: draft
-generated: { by: claude-opus/5.5, at: 2026-11-30T20:28:39Z }
-sources:
-  - id: pest
-    resource: tests/Pest.php
-    title: tests/Pest.php
-  - id: support
-    resource: tests/Support/
-    title: tests/Support
-  - id: ci
-    resource: .github/workflows/tests.yml
-    title: tests.yml
+generated: { by: codex, at: 2026-12-21T16:18:00+00:00 }
 ---
 
-# Steps
+# Local suite
 
-* The suite needs ext-blend2d and stops loudly without it. Each test gets a framework core with topside's providers and this package's, and reaches the engine through topside's engine manager.[^pest] Every test reads lists from the recorder the application gives; the driver reads a `DrawList` and knows nothing of who made it.
-* A pixel is checked at a point well inside or well outside a shape, where the answer is the paint or the background, read from the address the frame's `PixelMemory` hands over, one pixel a call, by Blend2D's pixel converter (`pixelAt()` in `tests/Support`). Every expected value is written in the test; no engine's output is one.[^support]
-* A frame on a surface that lends its memory is checked in memory of another Blend2D image (`memory()` and `lending()` in `tests/Support`).
-* Workbench, never the repo root: copy the package without `vendor/`, `.git` and lock files to `<scratch>/jovian/venusian-blend2d` beside links `<scratch>/venusian/topside` and `<scratch>/venusian/framework`; there add each as a path repository (`composer config repositories.topside '{"type": "path", "url": "../../venusian/topside"}'`, and the same for the framework) and run `composer update`.
-* Mac: `XDEBUG_MODE=off zhp vendor/bin/pest`.
-* After: delete the workbench. The repo keeps no `vendor/` and no lock file.
-* CI: `tests.yml` builds ext-blend2d from `php-io-extensions` (branch `0.11.x`), clones `VenusianPHP/topside` beside the checkout as a path repository, and runs the suite on PHP 8.4 and 8.5, Ubuntu 24.04.[^ci]
-* A test names the behavior it protects. Break that logic once before trusting the test.
+Load ext-blend2d and ext-posi 0.12.x in the CLI configuration. POSI supplies native buffers and the process route's shared memory. The standard PHP posix module alone cannot provide those functions. Child PHP processes must load the same extensions, so use scanned INI files when adding modules.
 
-[^pest]: tests/Pest.php
-[^support]: tests/Support
-[^ci]: tests.yml
+On Ubuntu install `fonts-dejavu-core` for DejaVu Sans. The macOS fixtures use the system Helvetica collection. From the checkout root run the following with the desired PHP first on PATH.
+
+```bash
+php --ri blend2d
+php --ri posi
+workbench="$(mktemp -d)"
+cp -R composer.json phpunit.xml config src tests "$workbench/"
+cd "$workbench"
+composer update --prefer-stable --no-interaction --no-progress
+php -d memory_limit=128M vendor/bin/pest --ci
+```
+
+The tests exercise shared painting scenes, target ownership, decoding and drawing images, font loading and shaped text. Both process tests should run on NTS. Only the two thread tests skip without ext-parallel. Run with ZTS and ext-parallel to exercise them. Discard the workbench after the run.
+
+# CI
+
+[tests.yml](../../.github/workflows/tests.yml) uses three Ubuntu 24.04 jobs, one each for PHP 8.4, 8.5 and 8.6. Each builds the 0.12.x extensions and verifies their versions before installing published Composer dependencies. A missing extension fails the job.
+
+On a push to main each job checks the latest default-branch push for the same workflow and commit before checkout. Only a verified success skips the remaining steps. A different merge commit, failed lookup or unfinished run triggers fresh testing. Branch pushes, pull requests and manual dispatches have separate concurrency groups. Tags do not start tests.

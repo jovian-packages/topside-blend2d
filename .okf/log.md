@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-21
+
+* **0.12.0** declares POSI for testing. The three Ubuntu jobs build Blend2D and POSI from 0.12.x and resolve published Topside components. Local macOS NTS runs on PHP 8.4.29, 8.5.14 and 8.6.1 each passed 10 tests with 72 assertions and skipped the two parallel tests. See [testing](runbooks/testing.md).
+
 ## 2026-12-07
 
 * Image files: `Blend2DImageDecoder`, topside's `ImageDecoder`, registered as `blend2d` on `images.decoders`. `DecoderTest.php`, new, 9 tests. 125 passed on PHP 8.4 NTS and ZTS on macOS arm64 and 8.4 NTS on Linux x86_64; each of 6 breaks fails it. [decoder](architecture/decoder.md)
